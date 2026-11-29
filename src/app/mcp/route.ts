@@ -56,7 +56,7 @@ export async function POST(req: Request) {
     case "initialize":
       return ok(id, {
         protocolVersion: "2025-06-18",
-        serverInfo: { name: "veriscope", version: "0.2.0" },
+        serverInfo: { name: "veriscope", version: "0.3.0" },
         capabilities: { tools: {} },
       });
     case "tools/list":
@@ -73,11 +73,8 @@ export async function POST(req: Request) {
           return ok(id, { content: [{ type: "text", text: JSON.stringify(doc) }] });
         }
         if (name === "search_videos") {
-          const q = String(args.q ?? "").toLowerCase();
-          const hits = (await store.list(500))
-            .filter((d) => d.title.toLowerCase().includes(q))
-            .slice(0, 20)
-            .map((d) => ({ id: d.id, title: d.title, url: d.url }));
+          const q = String(args.q ?? "");
+          const hits = await store.search(q, 20);
           return ok(id, { content: [{ type: "text", text: JSON.stringify(hits) }] });
         }
         if (name === "get_quote_at") {

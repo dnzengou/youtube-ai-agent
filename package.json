@@ -1,6 +1,6 @@
 {
   "name": "veriscope",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "private": true,
   "type": "module",
   "description": "Veriscope — the agent's verifiable lens on YouTube. Agent-native video feed (REST + MCP) with a thin human app on top.",
@@ -12,6 +12,7 @@
     "format": "prettier --write ."
   },
   "dependencies": {
+    "@neondatabase/serverless": "^0.10.4",
     "@vercel/functions": "^3.10.0",
     "ai": "^7.0.0",
     "next": "^16.0.0",

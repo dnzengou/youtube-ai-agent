@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import type { VideoDoc } from "@/lib/videodoc";
 
 type Tab = "chat" | "repurpose" | "feed";
@@ -8,6 +8,12 @@ type Format = "linkedin" | "x" | "newsletter" | "shorts";
 
 export function Workspace({ doc }: { doc: VideoDoc }) {
   const [tab, setTab] = useState<Tab>("chat");
+  useEffect(() => {
+    try {
+      const pref = localStorage.getItem("vs.workspace.tab") as Tab | null;
+      if (pref === "chat" || pref === "repurpose" || pref === "feed") setTab(pref);
+    } catch {}
+  }, []);
   return (
     <>
       <nav className="mt-8 flex gap-1 border-b border-current/10 text-sm">

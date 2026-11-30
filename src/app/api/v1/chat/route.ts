@@ -3,6 +3,7 @@ import { store } from "@/lib/store";
 import { ingest } from "@/lib/ingest";
 import { chatStream, hasLlm } from "@/lib/llm";
 import { chatSystem } from "@/lib/prompts";
+import { identityKey, paymentRequired, usage } from "@/lib/usage";
 
 const Body = z.object({
   video_id: z.string(),
@@ -20,6 +21,10 @@ export async function POST(req: Request) {
   }
   const parsed = Body.safeParse(await req.json().catch(() => ({})));
   if (!parsed.success) return Response.json({ error: "bad_request" }, { status: 400 });
+
+  const key = identityKey(req);
+  const quota = await usage.consume(key, "chat", 1);
+  if (!quota.allowed) return paymentRequired(key, quota.used, quota.limit);
 
   const { video_id, messages } = parsed.data;
   let doc = await store.get(video_id);
@@ -40,6 +45,8 @@ export async function POST(req: Request) {
       "content-type": "text/plain; charset=utf-8",
       "x-veriscope-video": video_id,
       "x-veriscope-content-hash": doc.content_hash,
+      "x-veriscope-quota-used": String(quota.used),
+      "x-veriscope-quota-limit": String(quota.limit),
     },
   });
 }

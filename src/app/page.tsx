@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Steward } from "@/components/steward";
 
 export default function Home() {
   return (
@@ -67,6 +68,8 @@ export default function Home() {
         <span>A Desired Solutions venture · Agent Economy</span>
         <Link href="https://desiredsolutions.me">desiredsolutions.me</Link>
       </footer>
+
+      <Steward />
     </main>
   );
 }

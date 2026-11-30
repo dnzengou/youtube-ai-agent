@@ -161,11 +161,14 @@ function Repurpose({ doc }: { doc: VideoDoc }) {
   const [out, setOut] = useState<string | null>(null);
   const [prov, setProv] = useState<Record<string, unknown> | null>(null);
   const [loading, setLoading] = useState(false);
+  const [shareUrl, setShareUrl] = useState<string | null>(null);
+  const [sharing, setSharing] = useState(false);
 
   async function generate() {
     setLoading(true);
     setOut(null);
     setProv(null);
+    setShareUrl(null);
     const r = await fetch("/api/v1/repurpose", {
       method: "POST",
       headers: { "content-type": "application/json" },
@@ -175,6 +178,24 @@ function Repurpose({ doc }: { doc: VideoDoc }) {
     setOut(j.content ?? `(error: ${j.error ?? r.status})`);
     setProv(j.provenance ?? null);
     setLoading(false);
+  }
+
+  async function share() {
+    if (!out || !prov) return;
+    setSharing(true);
+    const r = await fetch("/api/v1/share", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ video_id: doc.id, format, content: out, provenance: prov }),
+    });
+    const j = await r.json();
+    if (j.url) setShareUrl(j.url);
+    setSharing(false);
+  }
+
+  async function copyLink() {
+    if (!shareUrl) return;
+    await navigator.clipboard.writeText(`${location.origin}${shareUrl}`);
   }
 
   return (
@@ -208,8 +229,31 @@ function Repurpose({ doc }: { doc: VideoDoc }) {
         </article>
       )}
       {prov && (
-        <footer className="mt-3 font-mono text-[11px] opacity-50">
-          provenance: {String(prov.model)} · hash {String(prov.content_hash).slice(0, 12)}… · drafted {String(prov.generated_at).slice(0, 19)}
+        <footer className="mt-3 flex flex-wrap items-center gap-3 font-mono text-[11px] opacity-60">
+          <span>
+            provenance: {String(prov.model)} · hash {String(prov.content_hash).slice(0, 12)}… · drafted {String(prov.generated_at).slice(0, 19)}
+          </span>
+          {!shareUrl ? (
+            <button
+              onClick={share}
+              disabled={sharing}
+              className="ml-auto rounded border border-current/30 px-2 py-1 hover:border-current disabled:opacity-50"
+            >
+              {sharing ? "publishing…" : "publish share link"}
+            </button>
+          ) : (
+            <span className="ml-auto flex items-center gap-2">
+              <a href={shareUrl} target="_blank" rel="noreferrer" className="text-accent underline">
+                {shareUrl}
+              </a>
+              <button
+                onClick={copyLink}
+                className="rounded border border-current/30 px-2 py-1 hover:border-current"
+              >
+                copy
+              </button>
+            </span>
+          )}
         </footer>
       )}
     </div>

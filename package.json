@@ -1,6 +1,6 @@
 {
   "name": "veriscope",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "private": true,
   "type": "module",
   "description": "Veriscope — the agent's verifiable lens on YouTube. Agent-native video feed (REST + MCP) with a thin human app on top.",
